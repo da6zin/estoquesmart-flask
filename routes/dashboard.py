@@ -2,7 +2,7 @@ from flask import Blueprint, render_template
 from flask_login import login_required, current_user
 from extensions import db
 from models import Produto, Movimentacao
-from datetime import datetime, timedelta, timezone
+from horario import hoje, limites_do_dia
 
 bp = Blueprint('dashboard', __name__)
 
@@ -13,11 +13,10 @@ def index():
     produtos = Produto.query.filter_by(empresa_id=current_user.empresa_id).all()
     criticos = [p for p in produtos if p.estoque_critico]
 
-    agora_utc = datetime.now(timezone.utc).replace(tzinfo=None)
-    inicio_hoje = agora_utc.replace(hour=0, minute=0, second=0, microsecond=0)
-    fim_hoje = inicio_hoje + timedelta(days=1)
+    inicio_hoje, fim_hoje = limites_do_dia(hoje())
 
-    movs_hoje = (
+    # Todas as movimentações do dia entram nos totais. A tela lista só as 20 últimas.
+    movs_do_dia = (
         Movimentacao.query
         .join(Produto)
         .filter(
@@ -26,22 +25,21 @@ def index():
             Movimentacao.criado_em < fim_hoje,
         )
         .order_by(Movimentacao.criado_em.desc())
-        .limit(20)
         .all()
     )
 
     receita_hoje = sum(
         float(m.preco_unitario) * m.quantidade
-        for m in movs_hoje
+        for m in movs_do_dia
         if m.tipo == 'saida' and m.preco_unitario is not None
     )
     custo_hoje = sum(
         float(m.preco_unitario) * m.quantidade
-        for m in movs_hoje
+        for m in movs_do_dia
         if m.tipo == 'entrada' and m.preco_unitario is not None
     )
     lucro_hoje = 0.0
-    for m in movs_hoje:
+    for m in movs_do_dia:
         if m.tipo == 'saida' and m.preco_unitario is not None:
             custo_unit = float(m.produto.preco_custo) if m.produto.preco_custo else 0.0
             lucro_hoje += (float(m.preco_unitario) - custo_unit) * m.quantidade
@@ -51,7 +49,9 @@ def index():
         total_produtos=len(produtos),
         total_criticos=len(criticos),
         produtos_criticos=criticos,
-        movs_hoje=movs_hoje,
+        movs_hoje=movs_do_dia[:20],
+        entradas_hoje=sum(1 for m in movs_do_dia if m.tipo == 'entrada'),
+        saidas_hoje=sum(1 for m in movs_do_dia if m.tipo == 'saida'),
         receita_hoje=receita_hoje,
         lucro_hoje=lucro_hoje,
     )

@@ -51,6 +51,7 @@ Os testes usam um banco SQLite em memória e não alteram os seus dados.
 app.py            fábrica da aplicação (create_app)
 models.py         Usuario, Empresa, Produto, Fornecedor, Movimentacao
 decorators.py     admin_required
+horario.py        conversão de UTC para o horário de Brasília
 routes/           blueprints: auth, dashboard, produtos, fornecedores, movimentacoes
 templates/        páginas Jinja2
 static/           CSS e logo

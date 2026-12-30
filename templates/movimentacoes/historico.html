@@ -55,7 +55,7 @@
                 <tbody>
                     {% for m in movimentacoes %}
                     <tr>
-                        <td class="text-muted small">{{ m.criado_em.strftime('%d/%m/%Y %H:%M') }}</td>
+                        <td class="text-muted small">{{ (m.criado_em | horario_local).strftime('%d/%m/%Y %H:%M') }}</td>
                         <td>
                             <div class="fw-semibold">{{ m.produto.nome }}</div>
                             <div class="text-muted small">{{ m.produto.codigo }}</div>
