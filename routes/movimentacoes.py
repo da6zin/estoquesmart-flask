@@ -1,6 +1,7 @@
 from flask import Blueprint, render_template, redirect, url_for, flash, request
 from flask_login import login_required, current_user
 from extensions import db
+from horario import limites_do_dia
 from models import Produto, Movimentacao
 from datetime import datetime, date, timedelta, timezone
 from decimal import Decimal, InvalidOperation
@@ -142,8 +143,7 @@ def historico():
     if data_str:
         try:
             data_filtro = date.fromisoformat(data_str)
-            inicio = datetime.combine(data_filtro, datetime.min.time())
-            fim = inicio + timedelta(days=1)
+            inicio, fim = limites_do_dia(data_filtro)
             query = query.filter(
                 Movimentacao.criado_em >= inicio,
                 Movimentacao.criado_em < fim,

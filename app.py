@@ -6,6 +6,7 @@ from dotenv import load_dotenv
 from flask import Flask, render_template
 
 from extensions import db, login_manager
+from horario import para_horario_local
 from models import Usuario
 import routes.auth as auth_bp
 import routes.dashboard as dashboard_bp
@@ -28,6 +29,7 @@ def create_app(test_config=None):
     )
 
     app = Flask(__name__)
+    app.jinja_env.filters['horario_local'] = para_horario_local
     app.config['SECRET_KEY'] = os.getenv('SECRET_KEY', 'fallback-inseguro-dev')
     app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///estoquesmart.db'
     app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
